@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>My Subscribed Cars</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            margin: 30px;
+        }
+        h2 {
+            color: #333;
+        }
+        ul {
+            list-style-type: none;
+            padding-left: 0;
+        }
+        li {
+            background: #f0f0f0;
+            margin-bottom: 10px;
+            padding: 15px;
+            border-radius: 6px;
+        }
+        a {
+            text-decoration: none;
+            color: #007bff;
+            font-weight: bold;
+        }
+        a:hover {
+            text-decoration: underline;
+        }
+        .no-subscriptions {
+            font-style: italic;
+            color: #777;
+        }
+    </style>
+</head>
+<body>
+    <h2>My Active Car Subscription</h2>
+
+    <ul>
+        {% for sub in subscriptions %}
+            <li>
+                <strong>{{ sub.car.name }}</strong> ({{ sub.car.car_type }})<br>
+                Subscribed on: {{ sub.start_date|date:"M d, Y H:i" }}<br>
+                Status: Active
+            </li>
+        {% empty %}
+            <li class="no-subscriptions">You have no active car subscriptions.</li>
+        {% endfor %}
+    </ul>
+
+    <a href="{% url 'car_list' %}">Choose/Swap Cars</a>
+</body>
+</html>

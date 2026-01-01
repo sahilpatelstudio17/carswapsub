@@ -1,0 +1,13 @@
+<h2>Select or Swap Car</h2>
+<form method="POST">
+    {% csrf_token %}
+    {% for car in cars %}
+        <div style="border:1px solid #ccc; padding:10px; margin:10px">
+            <img src="{{ car.image.url }}" width="150"><br>
+            <b>{{ car.name }}</b><br>
+            <button type="submit" name="car_id" value="{{ car.id }}">Select / Swap</button>
+        </div>
+    {% empty %}
+        <p>No available cars right now</p>
+    {% endfor %}
+</form>

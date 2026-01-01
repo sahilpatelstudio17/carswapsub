@@ -1,0 +1,139 @@
+
+from django.shortcuts import render, redirect
+from django.contrib import messages
+
+from urllib import request
+from django.shortcuts import render, redirect
+from django.contrib import messages
+
+from .models import Car, SubscriptionPlan
+from .forms import ContactUsForm
+from django.contrib.auth.models import User
+
+#signup view
+def signupview(request):
+    if request.method == "POST":
+        username = request.POST.get("username")
+        password = request.POST.get("password")
+
+        User.objects.create_user(
+            username=username,
+            password=password
+        )
+
+        return redirect("login")
+
+    return render(request, "signup.html")
+
+from django.contrib.auth import authenticate, login
+
+def loginview(request):
+    if request.method == "POST":
+        username = request.POST.get("username")
+        password = request.POST.get("password")
+
+        user = authenticate(request, username=username, password=password)
+
+        if user.is_staff:
+            return redirect('/admin/')
+        elif user is not None:
+                login(request, user)
+                return redirect("index")
+        else:
+            return render(request, "login.html", {"error": "Invalid login"})
+
+    return render(request, "login.html")
+
+
+def index(request):
+    return render(request, 'index.html')
+
+# app/views.py
+def services(request):
+    return render(request, 'services.html')
+
+def client(request):
+    return render(request, 'client.html')
+
+def gallery(request):
+    return render(request, 'gallery.html')
+
+def subscription(request):
+    plans = Car.objects.all()
+    return render(request, 'subscription.html', {'plans': plans})
+
+from django.shortcuts import render, redirect
+from django.contrib import messages# Assuming you have a Subscription model
+
+def subscription(request):
+    if request.method == 'POST':
+        name = request.POST.get('name')
+        email = request.POST.get('email')
+        phonenumber = request.POST.get('phonenumber')
+        subscription_type = request.POST.get('subscription_type')
+
+        # Save to database
+        SubscriptionPlan.objects.create(
+            name=name,
+            email=email,
+            phonenumber=phonenumber,
+            subscription_type=subscription_type
+        )
+
+        # Optional success message
+        messages.success(request, 'Booking successful!')
+
+        # Redirect to second page (change 'success_page' to your URL name)
+        return redirect('car_list')
+
+    return render(request, 'subscription.html')  # Original booking page
+
+
+
+
+
+def about(request):
+    return render(request, 'about.html')
+
+def contact(request):
+    if request.method == "POST":
+        form = ContactUsForm(request.POST)
+        if form.is_valid():
+            form.save()
+            messages.success(request, "Your message was sent successfully!")
+            return redirect('contact')
+    else:
+        form = ContactUsForm()
+    return render(request, 'contact.html', {'form': form})
+
+from django.shortcuts import render, redirect
+from .models import Car, UserSubscription
+
+def car_list(request):
+    # Filter cars based on user subscription
+    subscription_filter = {
+        'basic': ['basic'],
+        'premium': ['basic', 'premium'],
+        'luxury': ['basic', 'premium', 'luxury']
+    }
+
+    if request.user.is_authenticated:
+        user_subscription = UserSubscription.objects.get(user=request.user)
+        plan_type = user_subscription.plan.plan_type
+        cars = Car.objects.filter(subscription_type__in=subscription_filter[plan_type], is_available=True)
+    else:
+        cars = Car.objects.filter(subscription_type='basic', is_available=True)
+
+    return render(request, 'car_list.html', {'cars': cars})
+
+
+from .models import Car, SubscriptionPlan
+
+def subscription_form(request):
+    cars = Car.objects.all()
+    plans = SubscriptionPlan.objects.all()
+
+    return render(request, 'subscription.html', {
+        'cars': cars,
+        'plans': plans
+    })

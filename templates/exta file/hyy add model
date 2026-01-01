@@ -1,0 +1,153 @@
+from django.contrib.auth.models import User
+from django.db import models
+from django.shortcuts import render
+
+class ContactUs(models.Model):
+    name = models.CharField(max_length=100)
+    email = models.EmailField()
+    phonenumber = models.CharField(max_length=15)
+    message = models.TextField()
+    
+    def __str__(self):
+        return self.name
+
+def car_list(request):
+    if request.user.is_authenticated:
+        user_profile = UserProfile.objects.get(user=request.user)
+        sub_type = user_profile.subscription_type
+
+        # Filter cars based on subscription type
+        if sub_type == 'basic':
+            cars = Car.objects.filter(subscription_type='basic')
+        elif sub_type == 'premium':
+            cars = Car.objects.filter(subscription_type__in=['basic', 'premium'])
+        elif sub_type == 'luxury':
+            cars = Car.objects.all()
+    else:
+        # Guest users see only basic cars
+        cars = Car.objects.filter(subscription_type='basic')
+
+    return render(request, 'car_list.html', {'cars': cars})    
+
+
+class Car(models.Model):
+    basic = 'basic'
+    premium = 'premium'
+    luxury = 'luxury'
+
+    SUBSCRIPTION_CHOICES = [
+        (basic, 'Basic'),
+        (premium, 'Premium'),
+        (luxury, 'Luxury'),
+    ]
+    brand = models.CharField(max_length=100)
+    name = models.CharField(max_length=100)
+    image = models.ImageField(upload_to='cars/')
+    daily_price = models.DecimalField(max_digits=10, decimal_places=2)
+    subscription_type = models.CharField(
+        max_length=10,
+        choices=SUBSCRIPTION_CHOICES)
+
+
+    def __str__(self):
+        return f"{self.brand} {self.name} )"
+    
+class SubscriptionPlan(models.Model):
+    BASIC = 'basic'
+    PREMIUM = 'premium'
+    LUXURY = 'luxury'
+
+    PLAN_CHOICES = [
+        (BASIC, 'Basic'),
+        (PREMIUM, 'Premium'),
+        (LUXURY, 'Luxury'),
+    ]
+
+    plan_type = models.CharField(
+        max_length=10,
+        choices=PLAN_CHOICES,
+        unique=True,
+        default='null='
+    )
+
+    price = models.PositiveIntegerField()
+
+    def __str__(self):
+        return f"{self.plan_type.title()} - ₹{self.price}"
+    
+class Subscription(models.Model):
+    name = models.CharField(max_length=100)
+    email = models.EmailField()
+    phonenumber = models.CharField(max_length=20, default='Unknown')
+
+
+
+    SUBSCRIPTION_CHOICES = [
+        ('basic', 'Basic'),
+        ('premium', 'Premium'),
+        ('luxury', 'Luxury'),
+    ]
+    subscription_type = models.CharField(
+    max_length=20, 
+    choices=SUBSCRIPTION_CHOICES, 
+    null=True, 
+    blank=True
+)
+
+
+class UserSubscription(models.Model):
+    user = models.OneToOneField(User, on_delete=models.CASCADE)
+    plan = models.ForeignKey(SubscriptionPlan, on_delete=models.CASCADE)
+    is_active = models.BooleanField(default=True)
+    current_car = models.ForeignKey(Car, null=True, blank=True, on_delete=models.SET_NULL)
+
+class SwapHistory(models.Model):
+    user = models.ForeignKey(User, on_delete=models.CASCADE)
+    old_car = models.ForeignKey(Car, related_name='old_car', on_delete=models.SET_NULL, null=True)
+    new_car = models.ForeignKey(Car, related_name='new_car', on_delete=models.SET_NULL, null=True)
+    swap_date = models.DateTimeField(auto_now_add=True)
+
+def swap_car(user, new_car):
+    subscription = UserSubscription.objects.get(user=user)
+
+    if not subscription.is_active:
+        return "Subscription inactive"
+
+    if not new_car.is_available:
+        return "Car not available"
+
+    # Release old car
+    if subscription.current_car:
+        old_car = subscription.current_car
+        old_car.is_available = True
+        old_car.save()
+    else:
+        old_car = None
+
+    # Assign new car
+    new_car.is_available = False
+    new_car.save()
+
+    subscription.current_car = new_car
+    subscription.save()
+
+    SwapHistory.objects.create(
+        user=user,
+        old_car=old_car,
+        new_car=new_car
+    )
+
+    return "Car swapped successfully"
+
+
+
+    # this is view
+
+
+    def car_list(request):
+    from .models import Car
+  #  cars = Car.objects.filter(subscription_type='basic')  # 👈 HERE
+   # cars = Car.objects.filter(subscription_type='premium')  # 👈 HERE
+    #cars = Car.objects.filter(subscription_type='luxury')  # 👈 HERE
+    cars = Car.objects.all()
+    return render(request, 'car_list.html', {'cars': cars})

@@ -1,0 +1,149 @@
+{% load static %}
+<!DOCTYPE html>
+<html>
+<head>
+   <meta charset="utf-8" />
+   <meta http-equiv="X-UA-Compatible" content="IE=edge" />
+   <meta name="viewport" content="width=device-width, initial-scale=1" />
+
+   <title>Booking</title>
+
+   <!-- Bootstrap CSS -->
+   <link rel="stylesheet" href="{% static 'css/bootstrap.min.css' %}" />
+
+   <!-- Custom CSS -->
+   <link rel="stylesheet" href="{% static 'css/style.css' %}" />
+   <link rel="stylesheet" href="{% static 'css/responsive.css' %}" />
+   <link rel="stylesheet" href="{% static 'css/jquery.mCustomScrollbar.min.css' %}" />
+
+   <!-- Favicon -->
+   <link rel="icon" href="{% static 'images/fevicon.png' %}" type="image/gif" />
+
+   <!-- Fonts -->
+   <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;700&family=Raleway:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+
+   <!-- Font Awesome -->
+   <link rel="stylesheet" href="https://netdna.bootstrapcdn.com/font-awesome/4.0.3/css/font-awesome.css" />
+</head>
+
+<body>
+   <!-- HEADER -->
+   <div class="header_section">
+      <div class="container">
+         <nav class="navbar navbar-expand-lg navbar-light bg-light">
+            <a class="navbar-brand" href="{% url 'index' %}">
+               <img src="{% static 'images/logo.png' %}" alt="Logo" />
+            </a>
+            <button class="navbar-toggler" type="button" data-toggle="collapse" data-target="#navbarSupportedContent">
+               <span class="navbar-toggler-icon"></span>
+            </button>
+            <div class="collapse navbar-collapse" id="navbarSupportedContent">
+               <ul class="navbar-nav ml-auto">
+                  <li class="nav-item"><a class="nav-link" href="{% url 'about' %}">About</a></li>
+                  <li class="nav-item"><a class="nav-link" href="{% url 'services' %}">Services</a></li>
+                  <li class="nav-item"><a class="nav-link" href="{% url 'car_list' %}">Vehicles</a></li>
+                  <li class="nav-item"><a class="nav-link" href="{% url 'client' %}">Client</a></li>
+                  <li class="nav-item"><a class="nav-link" href="{% url 'contact' %}">Contact</a></li>
+                  <li class="nav-item"><a class="nav-link active" href="{% url 'subscriptionmodel' %}">Booking</a></li>
+               </ul>
+            </div>
+         </nav>
+      </div>
+   </div>
+
+   <!-- BOOKING FORM SECTION -->
+   <div class="booking_section layout_padding">
+      <div class="container">
+         <h2 class="text-center booking_taital">Book Your Ride</h2>
+         <p class="text-center booking_text">Fill out the form below to schedule your vehicle service.</p>
+
+         <!-- Success Messages -->
+         {% if messages %}
+            {% for message in messages %}
+               <div class="alert alert-success text-center">{{ message }}</div>
+            {% endfor %}
+         {% endif %}
+
+         <div class="row justify-content-center">
+            <div class="col-md-8">
+               <form method="post" action="{% url 'index' %}">
+                  {% csrf_token %}
+                  <div class="form-group">
+                     <label for="name">Full Name</label>
+                     <input type="text" class="form-control" id="name" name="name" placeholder="Enter your full name" required>
+                  </div>
+                  <div class="form-group">
+                     <label for="email">Email Address</label>
+                     <input type="email" class="form-control" id="email" name="email" placeholder="Enter your email" required>
+                  </div>
+                  
+                  <!-- Match Django Model field 'phonenumber' -->
+                  <div class="form-group">
+                     <label for="phone">Phone Number</label>
+                     <input type="text" class="form-control" id="phone" name="phonenumber" placeholder="Enter your phone number" required>
+                  </div>
+
+                  <!-- Match Django Model field 'pickuplocation' -->
+                  <div class="form-group">
+                     <label for="pickup_loc">Pickup Location</label>
+                     <input type="text" class="form-control" id="pickup_loc" name="pickuplocation" placeholder="Enter pickup location" required>
+                  </div>
+
+                  <!-- Match Django Model field 'dropofflocation' -->
+                  <div class="form-group">
+                     <label for="dropoff_loc">Dropoff Location</label>
+                     <input type="text" class="form-control" id="dropoff_loc" name="dropofflocation" placeholder="Enter dropoff location" required>
+                  </div>
+                  
+                  <!-- Match Django Model field 'pickupdate' -->
+                  <div class="form-group">
+                     <label for="pickup_date">Pickup Date</label>
+                     <input type="date" class="form-control" id="pickup_date" name="pickupdate" required>
+                  </div>
+
+                  <!-- Match Django Model field 'returndate' -->
+                  <div class="form-group">
+                     <label for="return_date">Return Date</label>
+                     <input type="date" class="form-control" id="return_date" name="returndate" required>
+                  </div>
+
+                  <!-- Removed the 'vehicle', 'service', and 'time' fields as they were not in your models.py -->
+
+                  <button type="submit" class="btn btn-primary btn-block">Submit Booking</button>
+               </form>
+            </div>
+         </div>
+      </div>
+   </div>
+
+   <!-- FOOTER -->
+   <div class="footer_section layout_padding">
+      <div class="container text-center">
+         <img src="{% static 'images/logo.png' %}" alt="Logo" />
+         <p>Subscribe to our newsletter</p>
+         <form class="form-inline justify-content-center">
+            <input type="email" class="form-control mb-2 mr-sm-2" placeholder="Enter Your Email" />
+            <button type="submit" class="btn btn-primary mb-2">Subscribe</button>
+         </form>
+      </div>
+   </div>
+
+   <!-- COPYRIGHT -->
+   <div class="copyright_section">
+      <div class="container">
+         <p class="text-center">
+            2023 All Rights Reserved. Design by
+            <a href="https://html.design">Free Html Templates</a> Distributed By
+            <a href="https://themewagon.com">ThemeWagon</a>
+         </p>
+      </div>
+   </div>
+
+   <!-- JS FILES -->
+   <script src="{% static 'js/jquery.min.js' %}"></script>
+   <script src="{% static 'js/popper.min.js' %}"></script>
+   <script src="{% static 'js/bootstrap.bundle.min.js' %}"></script>
+   <script src="{% static 'js/jquery.mCustomScrollbar.concat.min.js' %}"></script>
+   <script src="{% static 'js/custom.js' %}"></script>
+</body>
+</html>

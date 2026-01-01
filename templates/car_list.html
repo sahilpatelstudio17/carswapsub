@@ -1,0 +1,96 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Car Rental Website</title>
+    <!-- Bootstrap CSS -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.1.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="{% static 'css/style.css' %}">
+    <style>
+        /* Quick custom styling */
+        .gallery_box {
+            border: 1px solid #ddd;
+            border-radius: 8px;
+            overflow: hidden;
+            transition: transform 0.3s;
+            margin-bottom: 2rem;
+            background-color: #fff;
+            box-shadow: 0 4px 8px rgba(0,0,0,0.1);
+        }
+
+        .gallery_box:hover {
+            transform: translateY(-5px);
+        }
+
+        .gallery_img img {
+            width: 100%;
+            height: 200px;
+            object-fit: cover;
+        }
+
+        .types_text {
+            font-size: 1.2rem;
+            font-weight: 600;
+            margin: 0.5rem 0;
+        }
+
+        .looking_text {
+            margin: 0.2rem 0;
+        }
+
+        .read_bt a {
+            display: inline-block;
+            padding: 0.5rem 1rem;
+            margin-top: 0.5rem;
+            background-color: #007bff;
+            color: #fff;
+            text-decoration: none;
+            border-radius: 5px;
+            transition: background-color 0.3s;
+        }
+
+        .read_bt a:hover {
+            background-color: #0056b3;
+        }
+    </style>
+</head>
+<body>
+
+<section class="gallery_section py-5">
+   <div class="container">
+      <h1 class="text-center mb-5">Our Best Offers</h1>
+
+      <div class="row">
+         {% for car in cars %}
+         <div class="col-md-4 d-flex align-items-stretch">
+            <div class="gallery_box w-100">
+
+               <div class="gallery_img">
+                  <img src="{{ car.image.url }}" alt="{{ car.name }}">
+               </div>
+
+               <div class="p-3">
+                   <h3 class="types_text">{{ car.brand }} {{ car.name }}</h3>
+                   <p class="looking_text">Plan: {{ car.subscription_plan }} ₹/ month</p>
+               <!--<p class="looking_text">Plan: {{ car.subscription_plan.name }}</p> -->
+                   <div class="read_bt">
+                    
+                    <a href="{% url 'checkout_car' car_id=car.id %}">Book Now</a>  
+                     
+                   </div>
+               </div>
+
+            </div>
+         </div>
+         {% empty %}
+         <p class="text-center">No cars available</p>
+         {% endfor %}
+      </div>
+   </div>
+</section>
+
+<!-- Bootstrap JS Bundle -->
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.1.3/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>

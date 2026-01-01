@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<!--[if lt IE 7]>      <html class="no-js lt-ie9 lt-ie8 lt-ie7"> <![endif]-->
+<!--[if IE 7]>         <html class="no-js lt-ie9 lt-ie8"> <![endif]-->
+<!--[if IE 8]>         <html class="no-js lt-ie9"> <![endif]-->
+<!--[if gt IE 8]>      <html class="no-js"> <!--<![endif]-->
+{% load static %}
+<!doctype html>
+        <html lang="en">
+            <head>
+                <meta charset="utf-8">
+                <meta name="viewport" content="width=device-width, initial-scale=1">
+                <title>Bootstrap demo</title>
+                <link href="{% static 'css/main.css' %}" rel="stylesheet" >
+                <link href="{% static 'css/bootstrap.min.css' %}" rel="stylesheet" integrity="sha384-sRIl4kxILFvY47J16cr9ZwB07vP4J8+LH7qKQnuqkuIAvNWLzeN8tE5YBujZqJLB" crossorigin="anonymous">
+            </head>
+            <body>
+                <script src="{% static 'js/bootstrap.bundle.min.js' %}" integrity="sha384-FKyoEForCGlyvwx9Hj09JcYn3nv7wiPVlz7YYwJrWVcXK/BmnVDxM+D2scQbITxI" crossorigin="anonymous"></script>
+            <h1>Login</h1>
+            <!--login page error msg code -->
+                
+                <form method="POST">
+                {% csrf_token %}
+                 <Label for="username">Username:</Label>
+                 <input type="text" name="username" placeholder="Username" required> <br>
+                 <Label for="password">Password:</Label>   
+                 <input type="password" name="password" placeholder="Password" required>
+            
+                <button type="submit">Login</button>
+            
+                {% if error %}
+                    
+                <p style="color:red">{{ error }}</p>
+                {% endif %}
+                </form>
+                <div class="signup-link">
+            <p>Don't have an account?
+                <a href="{% url 'signup' %}">Create account</a>
+
+            </p>
+            {% if messages %}
+              <ul class="messages">
+                 {% for message in messages %}
+                <li{% if message.tags %} class="{{ message.tags }}"{% endif %}>
+                {{ message }}
+                </li>
+                 {% endfor %}
+             </ul>
+                {% endif %}
+
+        </div>
+            </body>
+</html>
