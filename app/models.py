@@ -33,7 +33,7 @@ class SubscriptionPlan(models.Model):
         choices=PLAN_CHOICES,
         unique=True
     )
-    price = models.PositiveIntegerField()
+    price  = models.PositiveIntegerField()
 
 
     def __str__(self):
@@ -59,11 +59,12 @@ class Car(models.Model):
 
     def save(self, *args, **kwargs):
         if self.subscription_plan:
-            self.daily_price = self.subscription_plan.price
+            self.price = self.subscription_plan.price
         super().save(*args, **kwargs)
 
+    
     def __str__(self):
-        return f"{self.brand} {self.name} {self.daily_price} {self.subscription_plan}"
+        return f"{self.brand} {self.subscription_plan.price} {self.name} {self.subscription_plan}"
  
 class UserSubscription(models.Model):
     user = models.OneToOneField(User, on_delete=models.CASCADE)
@@ -75,22 +76,6 @@ class UserSubscription(models.Model):
 
 from django.db import models
 
-class SubscriptionBooking(models.Model):
-    name = models.CharField(max_length=100)
-    email = models.EmailField()
-    phonenumber = models.CharField(max_length=15)
-    subscription_type = models.CharField(
-        max_length=20,
-        choices=[
-            ('basic', 'Basic'),
-            ('premium', 'Premium'),
-            ('luxury', 'Luxury'),
-        ]
-    )
-    created_at = models.DateTimeField(auto_now_add=True)
-
-    def __str__(self):
-        return self.name
 
 
 class Subscription(models.Model):
@@ -102,28 +87,55 @@ class Subscription(models.Model):
     last_swap_date = models.DateField(null=True, blank=True)
 
     def __str__(self):
-        return f"{self.user.username} - {self.car.name} ({'Active' if self.active else 'Inactive'})"
+        car_name = self.car.name if self.car else "No Car"
+        return f"{self.user.username} - {car_name} ({'Active' if self.active else 'Inactive'})"
 
-    
-from django.db import models
-from django.contrib.auth.models import User
-
-class SwapHistory(models.Model):
-    user = models.ForeignKey(User, on_delete=models.CASCADE)
-    old_car = models.ForeignKey(Car, on_delete=models.SET_NULL, null=True, related_name='old_car')
-    new_car = models.ForeignKey(Car, on_delete=models.SET_NULL, null=True, related_name='new_car')
-    date = models.DateTimeField(auto_now_add=True)
-    plan = models.CharField(max_length=50)
-
-    def __str__(self):
-        return f"{self.user.username} swapped {self.previous_car} for {self.new_car} on {self.swap_date}"
-
-class BOOKING(models.Model):
+class SubscriptionBooking(models.Model):
      user= models.ForeignKey(User,on_delete=models.CASCADE)
      car = models.ForeignKey(Car, on_delete=models.SET_NULL, null=True)
      start_date = models.DateField(default=datetime.date.today)
-     end_date = models.DateField(null=True,blank=True)
+     last_swap_date = models.DateField(null=True,blank=True)
      is_active = models.BooleanField(default=True)
 
      def __str__(self):
-          return f"{self.user.username} booked {self.car.name}"
+          car_name = self.car.name if self.car else "No car"
+          return f"{self.user.username} booked {car_name}"
+class SwapHistory(models.Model):
+    user = models.ForeignKey(User, on_delete=models.CASCADE)
+    old_car = models.ForeignKey(
+        "Car",
+        on_delete=models.SET_NULL,
+        null=True,
+        related_name="old_swaps"
+    )
+    new_car = models.ForeignKey(
+        "Car",
+        on_delete=models.SET_NULL,
+        null=True,
+        related_name="new_swaps"
+    )
+    swap_date = models.DateTimeField(auto_now_add=True)
+
+    def save(self, *args, **kwargs):
+        if not self.pk:  # only on creation
+            subscription = SubscriptionBooking.objects.filter(
+                user=self.user,
+                is_active=True
+            ).first()
+
+            if not subscription:
+                raise ValueError("No active subscription found for this user")
+
+            # 🔥 FETCH OLD CAR FROM SUBSCRIPTION
+            self.old_car = subscription.car
+
+            # 🔥 UPDATE SUBSCRIPTION WITH NEW CAR
+            subscription.car = self.new_car
+            subscription.save()
+
+        super().save(*args, **kwargs)
+
+    def __str__(self):
+        return f"{self.user.username}: {self.old_car} → {self.new_car}"
+
+
