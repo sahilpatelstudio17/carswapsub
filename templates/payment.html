@@ -1,0 +1,83 @@
+{% load static %}
+<!DOCTYPE html>
+<html>
+<head>
+   <title>Payment - MyCAR</title>
+   <link rel="stylesheet" href="{% static 'css/bootstrap.min.css' %}">
+
+   <style>
+      body {
+         background: linear-gradient(-45deg, #667eea, #764ba2);
+         min-height: 100vh;
+         display: flex;
+         align-items: center;
+         justify-content: center;
+         font-family: Poppins, sans-serif;
+      }
+
+      .payment-box {
+         background: white;
+         padding: 40px;
+         border-radius: 15px;
+         width: 400px;
+         box-shadow: 0 20px 50px rgba(0,0,0,0.3);
+      }
+
+      .payment-box h3 {
+         text-align: center;
+         margin-bottom: 25px;
+         font-weight: 700;
+      }
+
+      .payment-box input {
+         width: 100%;
+         padding: 12px;
+         margin-bottom: 20px;
+         border-radius: 8px;
+         border: 2px solid #ddd;
+      }
+
+      .plan_auto {
+         background: #f2f2f2;
+         font-weight: 700;
+         text-transform: uppercase;
+         cursor: not-allowed;
+      }
+
+      button {
+         width: 100%;
+         padding: 12px;
+         background: #667eea;
+         border: none;
+         color: white;
+         font-weight: 700;
+         border-radius: 30px;
+      }
+   </style>
+</head>
+
+<body>
+
+<div class="payment-box">
+   <h3>Confirm Subscription</h3>
+
+   <form method="post">
+        {% csrf_token %}
+    
+        <!-- Username -->
+        <input type="text" name="username" placeholder="Enter Username" required>
+ 
+        
+        <!-- Visible Plan -->
+        <input type="text" class="plan_auto" value="{{ plan|upper }}" readonly>
+    
+      <!-- Hidden Fields -->
+      <input type="hidden" name="plan" value="{{ plan }}">
+      <input type="hidden" name="next" value="{{ next_url }}">
+
+      <button type="submit">Pay & Continue</button>
+   </form>
+</div>
+
+</body>
+</html>

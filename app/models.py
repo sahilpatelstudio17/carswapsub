@@ -7,6 +7,18 @@ from django.contrib.auth.models import User
 
 
 
+"""class Subscription(models.Model):
+    user = models.ForeignKey(User, on_delete=models.CASCADE, default=1)
+    car = models.ForeignKey(Car, on_delete=models.SET_NULL, blank=True)  # ← allow null
+    plan = models.CharField(max_length=50)
+    active = models.BooleanField(default=True)
+    start_date = models.DateField(default=datetime.date.today)
+    last_swap_date = models.DateField(null=True, blank=True)
+
+    def __str__(self):
+        car_name = self.car.name if self.car else "No Car"
+        return f"{self.user.username} - {car_name} ({'Active' if self.active else 'Inactive'})"
+"""
 class ContactUs(models.Model):
     name = models.CharField(max_length=100)
     email = models.EmailField()
@@ -78,28 +90,16 @@ from django.db import models
 
 
 
-class Subscription(models.Model):
-    user = models.ForeignKey(User, on_delete=models.CASCADE, default=1)
-    car = models.ForeignKey(Car, on_delete=models.SET_NULL, null=True, blank=True)  # ← allow null
-    plan = models.CharField(max_length=50)
-    active = models.BooleanField(default=True)
-    start_date = models.DateField(default=datetime.date.today)
-    last_swap_date = models.DateField(null=True, blank=True)
-
-    def __str__(self):
-        car_name = self.car.name if self.car else "No Car"
-        return f"{self.user.username} - {car_name} ({'Active' if self.active else 'Inactive'})"
-
 class SubscriptionBooking(models.Model):
      user= models.ForeignKey(User,on_delete=models.CASCADE)
      car = models.ForeignKey(Car, on_delete=models.SET_NULL, null=True)
      start_date = models.DateField(default=datetime.date.today)
-     last_swap_date = models.DateField(null=True,blank=True)
      is_active = models.BooleanField(default=True)
 
      def __str__(self):
           car_name = self.car.name if self.car else "No car"
           return f"{self.user.username} booked {car_name}"
+
 class SwapHistory(models.Model):
     user = models.ForeignKey(User, on_delete=models.CASCADE)
     old_car = models.ForeignKey(

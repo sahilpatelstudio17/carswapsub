@@ -38,3 +38,14 @@ class ContactUsForm(forms.ModelForm):
     class Meta:
         model = ContactUs
         fields = ['name', 'email', 'phonenumber', 'message']
+
+
+from django import forms
+from .models import SubscriptionPlan
+
+
+class SubscriptionPlanForm(forms.ModelForm):
+    class Meta:
+        model = SubscriptionPlan
+        fields = ['plan_type', 'price']
+

@@ -1,77 +1,117 @@
 from django.contrib import admin
-from .models import Car , ContactUs , SubscriptionPlan , SwapHistory , UserSubscription 
-from django.utils.html import format_html
+from .models import (
+    ContactUs,
+    SubscriptionPlan,
+    Car,
+    UserSubscription,
+    SubscriptionBooking,
+    SwapHistory
+)
 
-
-# Configure the ContactUs admin display
+# ---------------------------
+# Contact Us
+# ---------------------------
+@admin.register(ContactUs)
 class ContactUsAdmin(admin.ModelAdmin):
-    list_display = ('name', 'email', 'phonenumber', 'message')
-    # Optional: Add filters and search capabilities
-    list_filter = ('name',)
-    search_fields = ('name', 'email', 'phonenumber')
+    list_display = ("name", "email", "phonenumber")
+    search_fields = ("name", "email", "phonenumber")
 
-# Configure the Booking admin display
-"""class BookingAdmin(admin.ModelAdmin):
-    list_display = (
-        'name', 
-        'email', 
-        'phonenumber', 
-        'pickuplocation', 
-        'dropofflocation', 
-        'pickupdate', 
-        'returndate'
-    )
-    # Optional: Add filters and search capabilities
-    list_filter = ('pickupdate', 'returndate')
-    search_fields = ('name', 'email', 'phonenumber', 'pickuplocation')
-"""
+
+# ---------------------------
+# Subscription Plan
+# ---------------------------
+@admin.register(SubscriptionPlan)
+class SubscriptionPlanAdmin(admin.ModelAdmin):
+    list_display = ("plan_type", "price")
+    list_editable = ("price",)
+    search_fields = ("plan_type",)
+
+
+# ---------------------------
+# Car
+# ---------------------------
+
 from django.contrib import admin
-from .models import Car, SubscriptionPlan
+from django.utils.html import format_html
+from .models import Car
 
+
+@admin.register(Car)
 class CarAdmin(admin.ModelAdmin):
-    list_display = ('brand', 'name', 'subscription_plan', 'is_available')
+    list_display = ('brand', 'name', 'subscription_plan', 'is_available', 'image_tag')
     list_filter = ('subscription_plan', 'is_available')
     readonly_fields = ('image_tag',)
 
-
     def image_tag(self, obj):
         if obj.image:
-            return format_html('<img src="{}" width="100" />', obj.image.url)
+            return format_html(
+                '<img src="{}" width="100" style="border-radius:8px;" />',
+                obj.image.url
+            )
         return "-"
-    image_tag.short_description = 'Image'
+
+    image_tag.short_description = 'Car Image'
+
+
+# ---------------------------
+# User Subscription (Plan only)
+# ---------------------------
+@admin.register(UserSubscription)
+class UserSubscriptionAdmin(admin.ModelAdmin):
+    list_display = ("user", "plan", "is_active")
+    list_filter = ("is_active", "plan")
+    search_fields = ("user__username",)
 
 
 
+"""
+# ---------------------------
+# Active Subscription with Car
+# ---------------------------
+@admin.register(Subscription)
+class SubscriptionAdmin(admin.ModelAdmin):
+    list_display = (
+        "user",
+        "car",
+        "plan",
+        "active",
+        "start_date",
+        "last_swap_date",
+    )
+    list_filter = ("active", "plan")
+    search_fields = ("user__username", "car__name")
+    date_hierarchy = "start_date"
 
-class SubscriptionPlanAdmin(admin.ModelAdmin):
-    list_display = ('plan_type', 'price')
-
-
-
-from django.contrib import admin
-from .models import SubscriptionBooking
-
+"""
+# ---------------------------
+# Subscription Booking
+# ---------------------------
+@admin.register(SubscriptionBooking)
 class SubscriptionBookingAdmin(admin.ModelAdmin):
-    list_display = ('name', 'email', 'phonenumber', 'subscription_type', 'created_at')
-    search_fields = ('name', 'email', 'phonenumber')
-    list_filter = ('subscription_type',)
+    list_display = (
+        "user",
+        "car",
+        "start_date",
+        
+        "is_active",
+    )
+    list_filter = ("is_active",)
+    search_fields = ("user__username", "car__name")
+    date_hierarchy = "start_date"
 
-from django.contrib import admin
-from .models import SwapHistory
 
+# ---------------------------
+# Swap History
+# ---------------------------
+@admin.register(SwapHistory)
 class SwapHistoryAdmin(admin.ModelAdmin):
-    list_display = ('user', 'previous_car', 'new_car', 'swap_date')
-    list_filter = ('swap_date',)
-    search_fields = ('user__username', 'previous_car__name', 'new_car__name')
+    list_display = (
+        "user",
+        "old_car",
+        "new_car",
+        "swap_date",
+    )
+    search_fields = ("user__username", "old_car__name", "new_car__name")
+    date_hierarchy = "swap_date"
 
-
-
-# Register your models with their custom admin classes
-admin.site.register(SubscriptionBooking, SubscriptionBookingAdmin)
-admin.site.register(ContactUs, ContactUsAdmin)
-#admin.site.register(Booking, BookingAdmin)
-admin.site.register(Car, CarAdmin)  # Registering the Car model as well
-admin.site.register(SwapHistory, SwapHistoryAdmin)
-admin.site.register(SubscriptionPlan,SubscriptionPlanAdmin)
-admin.site.register(UserSubscription)
 

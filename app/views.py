@@ -7,8 +7,8 @@ from django.contrib.auth import authenticate, login
 from django.shortcuts import render, redirect
 from django.contrib import messages
 
-from .models import Car, Subscription, SubscriptionBooking, SubscriptionPlan, SwapHistory, UserSubscription
-from .forms import ContactUsForm
+from .models import Car, SubscriptionBooking, SubscriptionPlan, SwapHistory, UserSubscription
+from .forms import ContactUsForm, SubscriptionPlanForm
 from django.contrib.auth.models import User
 
 
@@ -120,6 +120,51 @@ def index(request):
 
 def subscriptionmodel(request):
     return render(request, 'subscriptionmodel.html')
+
+
+def add_subscription_plan(request):
+    # Simple view to add a SubscriptionPlan via web form
+    if request.method == 'POST':
+        form = SubscriptionPlanForm(request.POST)
+        if form.is_valid():
+            form.save()
+            messages.success(request, 'Subscription plan added successfully.')
+            return redirect('subscription_plans')
+    else:
+        form = SubscriptionPlanForm()
+    return render(request, 'subscription_add.html', {'form': form})
+
+from django.shortcuts import render, redirect
+from django.contrib.auth.decorators import login_required
+from .models import SubscriptionPlan, UserSubscription
+
+@login_required
+def payment(request):
+    plan_type = request.GET.get("subscription")  # basic / premium / luxury
+
+    if not plan_type:
+        return redirect("car_list")
+
+    if request.method == "POST":
+        # 1️ get plan object
+        plan = SubscriptionPlan.objects.get(plan_type=plan_type)
+
+        # 2️ create or update user subscription
+        user_subscription, created = UserSubscription.objects.get_or_create(
+            user=request.user,
+            defaults={"plan": plan}
+        )
+
+        # 3️⃣ if user already had subscription → update plan
+        if not created:
+            user_subscription.plan = plan
+            user_subscription.is_active = True
+            user_subscription.save()
+
+        # 4️⃣ redirect to cars
+        return redirect(f"/cars/?subscription={plan_type}")
+
+    return render(request, "payment.html", {"plan": plan_type})
 
 # app/views.py
 def services(request):
@@ -252,20 +297,52 @@ def my_subscriptions(request):
     return render(request, 'purchaseoption.html', {'subscriptions': subscriptions})
 
 from django.shortcuts import get_object_or_404, redirect
+
+from django.shortcuts import get_object_or_404, redirect
 from django.contrib import messages
-from .models import Car
+from django.contrib.auth.decorators import login_required
+from .models import Car, UserSubscription, SubscriptionBooking
 
-def book_car(request, uid):
-    car = get_object_or_404(Car, car_uid=uid)
+@login_required
+def book_car(request, car_id):
+    car = get_object_or_404(Car, id=car_id)
 
-    if not car.is_available:
-        messages.error(request, "❌ This car is already booked. Please choose another.")
-        return redirect('cars')
+    # 1️⃣ Get user's active subscription
+    try:
+        user_subscription = UserSubscription.objects.get(
+            user=request.user,
+            is_active=True
+        )
+    except UserSubscription.DoesNotExist:
+        messages.error(request, "You do not have an active subscription.")
+        return redirect("car_list")
 
-    car.is_available = False
-    car.save()
-    messages.success(request, "✔ Car booked successfully!")
-    return redirect('car_list.html')
+    user_plan = user_subscription.plan.plan_type
+    car_plan = car.subscription_plan.plan_type
+
+    # 2️⃣ Compare access levels
+    if PLAN_ORDER[user_plan] < PLAN_ORDER[car_plan]:
+        messages.error(
+            request,
+            f"Your {user_plan.title()} plan cannot book {car_plan.title()} cars."
+        )
+        return redirect("car_list")
+
+    # 3️⃣ Deactivate old booking
+    SubscriptionBooking.objects.filter(
+        user=request.user,
+        is_active=True
+    ).update(is_active=False)
+
+    # 4️⃣ Create new booking
+    SubscriptionBooking.objects.create(
+        user=request.user,
+        car=car
+    )
+
+    messages.success(request, f"You have booked {car.name}.")
+    return redirect("car_list")
+
 
 
 def checkout_car(request,car_id):

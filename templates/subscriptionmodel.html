@@ -68,7 +68,7 @@
                         <p class="looking_text">✔ Basic Cars Only</p>
                         <p class="looking_text">✔ Limited KM</p>
                         <div class="read_bt">
-                            <a href="{% url 'car_list' %}?subscription=basic">Choose Basic</a>
+                            <a href="{% url 'payment' %}?subscription=basic">Choose Basic</a>
                             
                         </div>
                     </div>
@@ -87,7 +87,7 @@
                         <p class="looking_text">✔ Basic + Premium Cars</p>
                         <p class="looking_text">✔ More KM</p>
                         <div class="read_bt">
-                            <a href="{% url 'car_list' %}?subscription=premium">Choose Premium</a>
+                            <a href="{% url 'payment' %}?subscription=premium">Choose Premium</a>
                         </div>
                     </div>
                 </div>
@@ -105,7 +105,9 @@
                         <p class="looking_text">✔ All Cars Access</p>
                         <p class="looking_text">✔ Unlimited KM</p>
                         <div class="read_bt">
-                            <a href="{% url 'car_list' %}?subscription=luxury">Choose Luxury</a>
+                            <!--<a href="{% url 'car_list' %}?subscription=luxury">Choose Luxury</a>-->
+                            <a href="{% url 'payment' %}?subscription=luxury">Choose Luxury</a>
+
                         </div>
                     </div>
                 </div>
