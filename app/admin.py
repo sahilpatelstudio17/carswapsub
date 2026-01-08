@@ -83,6 +83,9 @@ class SubscriptionAdmin(admin.ModelAdmin):
     date_hierarchy = "start_date"
 
 """
+
+    
+
 # ---------------------------
 # Subscription Booking
 # ---------------------------
@@ -91,13 +94,11 @@ class SubscriptionBookingAdmin(admin.ModelAdmin):
     list_display = (
         "user",
         "car",
-        "start_date",
-        
+        "license_details", 
         "is_active",
     )
     list_filter = ("is_active",)
     search_fields = ("user__username", "car__name")
-    date_hierarchy = "start_date"
 
 
 # ---------------------------

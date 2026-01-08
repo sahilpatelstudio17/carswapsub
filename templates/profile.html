@@ -1,0 +1,309 @@
+{% load static %}
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="utf-8">
+    <meta http-equiv="X-UA-Compatible" content="IE=edge">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Profile - Car Subscription</title>
+    <link rel="stylesheet" type="text/css" href="{% static 'css/bootstrap.min.css' %}">
+    <link rel="stylesheet" type="text/css" href="{% static 'css/style.css' %}">
+    <link rel="stylesheet" href="{% static 'css/responsive.css' %}">
+    <link rel="icon" href="{% static 'images/fevicon.png' %}" type="image/gif" />
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;700&family=Raleway:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://netdna.bootstrapcdn.com/font-awesome/4.0.3/css/font-awesome.css">
+    <style>
+        .profile-container {
+            padding: 40px 0;
+            min-height: 100vh;
+            background-color: #f9f9f9;
+        }
+        .profile-header {
+            background: white;
+            padding: 30px;
+            border-radius: 10px;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+            margin-bottom: 30px;
+        }
+        .profile-avatar {
+            width: 100px;
+            height: 100px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-size: 40px;
+            margin-bottom: 20px;
+            box-shadow: 0 4px 15px rgba(102, 126, 234, 0.3);
+        }
+        .booking-card {
+            background: white;
+            padding: 20px;
+            border-radius: 10px;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+            margin-bottom: 20px;
+            border-left: 5px solid #667eea;
+            transition: transform 0.3s ease;
+        }
+        .booking-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 5px 15px rgba(0,0,0,0.15);
+        }
+        .booking-status {
+            display: inline-block;
+            padding: 5px 15px;
+            border-radius: 20px;
+            font-size: 12px;
+            font-weight: bold;
+            margin-top: 10px;
+        }
+        .status-pending {
+            background-color: #fff3cd;
+            color: #856404;
+        }
+        .status-confirmed {
+            background-color: #d4edda;
+            color: #155724;
+        }
+        .section-title {
+            font-size: 22px;
+            font-weight: 700;
+            color: #333;
+            margin-bottom: 25px;
+            border-bottom: 2px solid #667eea;
+            padding-bottom: 10px;
+        }
+        .info-row {
+            display: flex;
+            justify-content: space-between;
+            padding: 10px 0;
+            border-bottom: 1px solid #eee;
+        }
+        .info-label {
+            font-weight: 600;
+            color: #666;
+        }
+        .info-value {
+            color: #333;
+        }
+        .btn-primary {
+            background-color: #667eea;
+            border: none;
+            padding: 10px 25px;
+            border-radius: 5px;
+            color: white;
+            text-decoration: none;
+            display: inline-block;
+            transition: 0.3s;
+        }
+        .btn-primary:hover {
+            background-color: #764ba2;
+            color: white;
+            text-decoration: none;
+        }
+        .no-bookings {
+            text-align: center;
+            padding: 40px;
+            color: #999;
+        }
+        .nav-link.profile-link {
+            color: #667eea !important;
+            font-weight: 600;
+        }
+    </style>
+</head>
+<body>
+    <!-- header section start -->
+    <div class="header_section">
+        <div class="container">
+            <nav class="navbar navbar-expand-lg navbar-light bg-light">
+                <a class="navbar-brand" href="{% url 'index' %}"><img src="{% static 'images/logo.png' %}" alt="Logo"></a>
+                <button class="navbar-toggler" type="button" data-toggle="collapse" data-target="#navbarSupportedContent" aria-controls="navbarSupportedContent" aria-expanded="false" aria-label="Toggle navigation">
+                    <span class="navbar-toggler-icon"></span>
+                </button>
+                <div class="collapse navbar-collapse" id="navbarSupportedContent">
+                    <ul class="navbar-nav ml-auto">
+                        <li class="nav-item"><a class="nav-link" href="{% url 'index' %}">Home</a></li>
+                        <li class="nav-item"><a class="nav-link" href="{% url 'about' %}">About</a></li>
+                        <li class="nav-item"><a class="nav-link" href="{% url 'subscriptionmodel' %}">Vehicles</a></li>
+                        <li class="nav-item"><a class="nav-link profile-link" href="{% url 'profile_page' %}"><i class="fa fa-user"></i> Profile</a></li>
+                    </ul>
+                </div>
+            </nav>
+        </div>
+    </div>
+    <!-- header section end -->
+
+    <!-- Profile Content -->
+    <div class="profile-container">
+        <div class="container">
+            <!-- Profile Header -->
+            <div class="profile-header">
+                <div class="row">
+                    <div class="col-md-8">
+                        <div class="profile-avatar">
+                            <i class="fa fa-user"></i>
+                        </div>
+                        <h1 style="margin-bottom: 10px;">{{ user.get_full_name|default:user.username }}</h1>
+                        <div class="info-row">
+                            <span class="info-label">Username:</span>
+                            <span class="info-value">{{ user.username }}</span>
+                        </div>
+                        <div class="info-row">
+                            <span class="info-label">Email:</span>
+                            <span class="info-value">{{ user.email }}</span>
+                        </div>
+                        <div class="info-row">
+                            <span class="info-label">Member Since:</span>
+                            <span class="info-value">{{ user.date_joined|date:"M d, Y" }}</span>
+                        </div>
+                    </div>
+                    <div class="col-md-4" style="text-align: right; padding-top: 20px;">
+                        {% if user_subscription %}
+                            <div style="background: #f0f4ff; padding: 15px; border-radius: 10px; margin-bottom: 15px;">
+                                <p style="margin-bottom: 5px; color: #999; font-size: 12px;">CURRENT PLAN</p>
+                                <h3 style="color: #667eea; text-transform: capitalize;">{{ user_subscription.plan.plan_type }}</h3>
+                                <p style="color: #999; margin-bottom: 0; font-size: 12px;">₹{{ user_subscription.plan.price }}/month</p>
+                            </div>
+                        {% endif %}
+                        <a href="{% url 'subscriptionmodel' %}" class="btn btn-primary">Browse Cars</a>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Current Booking -->
+            {% if current_booking %}
+            <div>
+                <h2 class="section-title">Current Booking</h2>
+                <div class="booking-card">
+                    <div class="row">
+                        <div class="col-md-7">
+                            <h4 style="margin-bottom: 15px;">{{ current_booking.car.brand }} {{ current_booking.car.name }}</h4>
+                            <div class="info-row">
+                                <span class="info-label">Plan Type:</span>
+                                <span class="info-value" style="text-transform: capitalize;">{{ current_booking.subscription_plan.plan_type }}</span>
+                            </div>
+                            <div class="info-row">
+                                <span class="info-label">Full Name:</span>
+                                <span class="info-value">{{ current_booking.full_name }}</span>
+                            </div>
+                            <div class="info-row">
+                                <span class="info-label">Phone:</span>
+                                <span class="info-value">{{ current_booking.phone }}</span>
+                            </div>
+                            <div class="info-row">
+                                <span class="info-label">License Details:</span>
+                                <span class="info-value">{{ current_booking.license_details }}</span>
+                            </div>
+                            <div class="info-row">
+                                <span class="info-label">Booking Date:</span>
+                                <span class="info-value">{{ current_booking.booking_date|date:"M d, Y H:i" }}</span>
+                            </div>
+                            <span class="booking-status {% if current_booking.status == 'Pending' %}status-pending{% else %}status-confirmed{% endif %}">
+                                {{ current_booking.status }}
+                            </span>
+                        </div>
+                        <div class="col-md-5" style="text-align: center;">
+                            {% if current_booking.car.image %}
+                                <img src="{{ current_booking.car.image.url }}" alt="{{ current_booking.car.name }}" style="max-width: 100%; height: auto; border-radius: 10px;">
+                            {% else %}
+                                <div style="background: #e9ecef; padding: 40px; border-radius: 10px; text-align: center; color: #999;">No Image</div>
+                            {% endif %}
+                        </div>
+                    </div>
+                    <div style="margin-top: 20px;">
+                        {% if current_booking.status == 'Pending' %}
+                            <a href="{% url 'swap_car_list' current_booking.subscription_plan.plan_type %}" class="btn btn-primary">
+                                <i class="fa fa-exchange"></i> Swap Car
+                            </a>
+                        {% endif %}
+                    </div>
+                </div>
+            </div>
+            {% else %}
+            <div>
+                <h2 class="section-title">Current Booking</h2>
+                <div class="no-bookings">
+                    <i class="fa fa-inbox" style="font-size: 40px; color: #ccc; margin-bottom: 20px; display: block;"></i>
+                    <p>You don't have an active booking yet.</p>
+                    <a href="{% url 'subscriptionmodel' %}" class="btn btn-primary">Start Your Journey</a>
+                </div>
+            </div>
+            {% endif %}
+
+            <!-- All Bookings History -->
+            <div style="margin-top: 40px;">
+                <h2 class="section-title">Booking History</h2>
+                {% if bookings %}
+                    <div class="row">
+                        {% for booking in bookings %}
+                            <div class="col-md-6 col-lg-4 mb-4">
+                                <div class="booking-card">
+                                    <h5 style="margin-bottom: 15px;">{{ booking.car.brand }} {{ booking.car.name }}</h5>
+                                    <div class="info-row">
+                                        <span class="info-label">Plan:</span>
+                                        <span class="info-value" style="text-transform: capitalize;">{{ booking.subscription_plan.plan_type }}</span>
+                                    </div>
+                                    <div class="info-row">
+                                        <span class="info-label">Booked On:</span>
+                                        <span class="info-value">{{ booking.booking_date|date:"M d, Y" }}</span>
+                                    </div>
+                                    <div class="info-row">
+                                        <span class="info-label">Status:</span>
+                                        <span class="info-value">
+                                            <span class="booking-status {% if booking.status == 'Pending' %}status-pending{% else %}status-confirmed{% endif %}">
+                                                {{ booking.status }}
+                                            </span>
+                                        </span>
+                                    </div>
+                                </div>
+                            </div>
+                        {% endfor %}
+                    </div>
+                {% else %}
+                    <div class="no-bookings">
+                        <p>No booking history yet.</p>
+                    </div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+
+    <!-- footer section start -->
+    <div class="footer_section layout_padding margin_top_90" style="background-color: #f9f9f9; margin-top: 50px;">
+        <div class="container">
+            <div class="row">
+                <div class="col-lg-3 col-sm-6">
+                    <div class="footer_logo"><a href="#"><img src="{% static 'images/logo.png' %}" alt="Logo"></a></div>
+                </div>
+                <div class="col-lg-3 col-sm-6">
+                    <h3 style="color: #333; margin-bottom: 15px;">Quick Links</h3>
+                    <ul style="list-style: none; padding: 0;">
+                        <li><a href="{% url 'index' %}" style="color: #666; text-decoration: none;">Home</a></li>
+                        <li><a href="{% url 'subscriptionmodel' %}" style="color: #666; text-decoration: none;">Vehicles</a></li>
+                        <li><a href="{% url 'about' %}" style="color: #666; text-decoration: none;">About</a></li>
+                    </ul>
+                </div>
+                <div class="col-lg-3 col-sm-6">
+                    <h3 style="color: #333; margin-bottom: 15px;">Contact</h3>
+                    <p style="color: #666;">Phone: (+71) 8522369417<br>Email: demo@gmail.com</p>
+                </div>
+                <div class="col-lg-3 col-sm-6">
+                    <h3 style="color: #333; margin-bottom: 15px;">Follow Us</h3>
+                    <div>
+                        <a href="#" style="color: #667eea; margin-right: 15px;"><i class="fa fa-facebook"></i></a>
+                        <a href="#" style="color: #667eea; margin-right: 15px;"><i class="fa fa-twitter"></i></a>
+                        <a href="#" style="color: #667eea; margin-right: 15px;"><i class="fa fa-instagram"></i></a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    <!-- footer section end -->
+
+    <script src="{% static 'js/jquery.min.js' %}"></script>
+    <script src="{% static 'js/bootstrap.bundle.min.js' %}"></script>
+</body>
+</html>

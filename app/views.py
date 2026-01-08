@@ -232,13 +232,13 @@ def car_list(request):
 
     # Filter cars based on subscription
     if subscription == 'basic':
-        cars= Car.objects.filter(subscription_plan__plan_type='basic')  # double underscore for FK lookup
+        cars= Car.objects.filter(subscription_plan__plan_type='basic',is_available=True)  # double underscore for FK lookup
         #cars = Car.objects.filter(SubscriptionPlan='basic')
     elif subscription == 'premium':
     # Show only basic or premium cars
-        cars = Car.objects.filter(subscription_plan__plan_type__in=['basic', 'premium'])
+        cars = Car.objects.filter(subscription_plan__plan_type__in=['basic', 'premium'],is_available=True)
     elif subscription == 'luxury':
-        cars = Car.objects.all()
+        cars = Car.objects.filter(is_available=True)
     else:
         cars = Car.objects.none()
     
@@ -292,9 +292,6 @@ def choose_car(request, car_id):
     return redirect('purchaseoption')
 
 """
-def my_subscriptions(request):
-    subscriptions = Subscription.objects.filter(user=request.user, active=True)
-    return render(request, 'purchaseoption.html', {'subscriptions': subscriptions})
 
 from django.shortcuts import get_object_or_404, redirect
 
@@ -303,64 +300,48 @@ from django.contrib import messages
 from django.contrib.auth.decorators import login_required
 from .models import Car, UserSubscription, SubscriptionBooking
 
-@login_required
-def book_car(request, car_id):
-    car = get_object_or_404(Car, id=car_id)
-
-    # 1️⃣ Get user's active subscription
-    try:
-        user_subscription = UserSubscription.objects.get(
-            user=request.user,
-            is_active=True
-        )
-    except UserSubscription.DoesNotExist:
-        messages.error(request, "You do not have an active subscription.")
-        return redirect("car_list")
-
-    user_plan = user_subscription.plan.plan_type
-    car_plan = car.subscription_plan.plan_type
-
-    # 2️⃣ Compare access levels
-    if PLAN_ORDER[user_plan] < PLAN_ORDER[car_plan]:
-        messages.error(
-            request,
-            f"Your {user_plan.title()} plan cannot book {car_plan.title()} cars."
-        )
-        return redirect("car_list")
-
-    # 3️⃣ Deactivate old booking
-    SubscriptionBooking.objects.filter(
-        user=request.user,
-        is_active=True
-    ).update(is_active=False)
-
-    # 4️⃣ Create new booking
-    SubscriptionBooking.objects.create(
-        user=request.user,
-        car=car
-    )
-
-    messages.success(request, f"You have booked {car.name}.")
-    return redirect("car_list")
 
 
 
 def checkout_car(request,car_id):
+    
+     # 🔒 Check if user already has a booking
+    if SubscriptionBooking.objects.filter(user=request.user).exists():
+        messages.error(
+            request,
+            "You already have an active booking. You cannot book another car."
+        )
+        return redirect('car_list')  # or index
+
     car = get_object_or_404(Car, id=car_id , is_available=True)
 
-    if request.method == 'POST':
+    if request.method == "POST":
+        full_name = request.POST.get('full_name')
+        phone = request.POST.get('phone')
+        email = request.POST.get('email')
+        license_details = request.POST.get('license')
+
         SubscriptionBooking.objects.create(
             user=request.user,
             car=car,
-            start_date=date.today(),
-            is_active = True
+            subscription_plan=car.subscription_plan,
+            full_name=full_name,
+            phone=phone,
+            email=email,
+            license_details=license_details
         )
         car.is_available = False
         car.save()
-        pass
-        return redirect('about')
+        messages.success(request, "Car booked successfully!")
+        return redirect('index')
+        
     return render(request,'chackout.html', {'car':car})
     #return render(request, "app/checkout.html", context)
+    
+    
+   
+
+
 """
 # views.py
 from django.shortcuts import render, redirect, get_object_or_404
@@ -405,7 +386,7 @@ from datetime import date, timedelta
 def swap_confirm(request, car_id):
     user = request.user
     new_car = Car.objects.get(id=car_id)
-    subscription = Subscription.objects.filter(user=user, active=True).first()
+    subscription = UserSubscription.objects.filter(user=user, active=True).first()
 
     # Check if previous swap happened within 30 days
     if subscription.last_swap_date and (date.today() - subscription.last_swap_date).days < 30:
@@ -435,7 +416,7 @@ def swap_confirm(request, car_id):
 
 
 def swap_car_list(request, plan):
-    subscription = Subscription.objects.get(user=request.user, active=True)
+    subscription = UserSubscription.objects.get(user=request.user, active=True)
     user_plan = subscription.plan
 
     allowed_plans = {
@@ -450,3 +431,28 @@ def swap_car_list(request, plan):
 
     cars = Car.objects.filter(subscription_type=plan, status="Available")
     return render(request,"swap_list.html",{"cars": cars, "plan":plan})
+
+
+# Profile Page View
+@login_required(login_url='login')
+def profile_page(request):
+    """Display user profile with booking details"""
+    user = request.user
+    
+    # Get all user's bookings
+    bookings = SubscriptionBooking.objects.filter(user=user).order_by('-booking_date')
+    
+    # Get current/active booking
+    current_booking = bookings.filter(status='Pending').first() or bookings.first()
+    
+    # Get user subscription
+    user_subscription = UserSubscription.objects.filter(user=user).first()
+    
+    context = {
+        'user': user,
+        'bookings': bookings,
+        'current_booking': current_booking,
+        'user_subscription': user_subscription,
+    }
+    
+    return render(request, 'profile.html', context)

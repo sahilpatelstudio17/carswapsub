@@ -1,31 +1,96 @@
 <!DOCTYPE html>
-<!--[if lt IE 7]>      <html class="no-js lt-ie9 lt-ie8 lt-ie7"> <![endif]-->
-<!--[if IE 7]>         <html class="no-js lt-ie9 lt-ie8"> <![endif]-->
-<!--[if IE 8]>         <html class="no-js lt-ie9"> <![endif]-->
-<!--[if gt IE 8]>      <html class="no-js"> <!--<![endif]-->
-<html>
-    <head>
-        <meta charset="utf-8">
-        <meta http-equiv="X-UA-Compatible" content="IE=edge">
-        <title></title>
-        <meta name="description" content="">
-        <meta name="viewport" content="width=device-width, initial-scale=1">
-        <link rel="stylesheet" href="">
-    </head>
-    <body>
-        <div>
-          <h2>Checkout: {{ car.brand }} - {{ car.name }}</h2>
-  
-            <p>Subscription Plan: {{ car.subscription_plan.plan_type|capfirst  }}</p>
-            <p>Price: ₹{{ car.subscription_plan.price }}</p>
-            <img src="{{ car.image.url }}" alt="{{ car.name }}" width="300">
+<html lang="en">
+<head>
+    <meta charset="UTF-8" />
+    <meta http-equiv="X-UA-Compatible" content="IE=edge" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Checkout - {{ car.brand }} {{ car.name }}</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            padding: 20px;
+            background-color: #f9f9f9;
+        }
+        .checkout-container {
+            max-width: 600px;
+            margin: auto;
+            background-color: #fff;
+            padding: 25px;
+            border-radius: 10px;
+            box-shadow: 0 0 12px rgba(0,0,0,0.1);
+        }
+        img {
+            display: block;
+            margin: 15px auto;
+            max-width: 300px;
+            height: auto;
+            border-radius: 8px;
+        }
+        h2 {
+            text-align: center;
+            margin-bottom: 15px;
+        }
+        label {
+            display: block;
+            margin-top: 15px;
+            font-weight: 600;
+        }
+        input[type="text"], input[type="email"], input[type="tel"] {
+            width: 100%;
+            padding: 10px 8px;
+            margin-top: 6px;
+            border: 1px solid #ccc;
+            border-radius: 6px;
+            box-sizing: border-box;
+            font-size: 16px;
+        }
+        button {
+            margin-top: 25px;
+            background-color: #28a745;
+            border: none;
+            padding: 12px;
+            width: 100%;
+            color: white;
+            font-size: 18px;
+            border-radius: 6px;
+            cursor: pointer;
+            transition: background-color 0.3s ease;
+        }
+        button:hover {
+            background-color: #218838;
+        }
+        p {
+            font-size: 18px;
+            margin: 5px 0;
+        }
+    </style>
+</head>
+<body>
+    <div class="checkout-container">
+        <h2>Checkout: {{ car.brand }} - {{ car.name }}</h2>
 
-            <form method="post">
+        <p>Subscription Plan: {{ car.subscription_plan.plan_type|capfirst }}</p>
+        <p>Price: ₹{{ car.subscription_plan.price }}</p>
+
+        <img src="{{ car.image.url }}" alt="{{ car.name }}" />
+
+        <form method="post" novalidate>
             {% csrf_token %}
-            <button type="submit">Confirm Checkout</button>
-            </form>
+            
+            <label for="full_name">Full Name</label>
+            <input type="text" id="full_name" name="full_name" required placeholder="Enter your full name" />
 
-        </div>
-        <script src="" async defer></script>
-    </body>
+            <label for="phone">Phone Number</label>
+            <input type="tel" id="phone" name="phone" required placeholder="Enter your phone number" pattern="[0-9]{10}" title="Enter a 10-digit phone number" />
+
+            <label for="email">Email Address</label>
+            <input type="email" id="email" name="email" required placeholder="Enter your email" />
+
+            <label for="license">License Details</label>
+            <input type="text" id="license" name="license" required placeholder="Enter your license number/details" />
+
+            <button type="submit">Confirm Checkout</button>
+        </form>
+    </div>
+</body>
 </html>

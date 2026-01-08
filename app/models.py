@@ -86,28 +86,36 @@ class UserSubscription(models.Model):
     def __str__(self):
         return f"{self.user.username} - {self.plan.plan_type}"
 
-from django.db import models
-
-
 
 class SubscriptionBooking(models.Model):
-     user= models.ForeignKey(User,on_delete=models.CASCADE)
+    user = models.ForeignKey(User, on_delete=models.CASCADE)
+    car = models.ForeignKey(Car, on_delete=models.CASCADE)
+    subscription_plan = models.ForeignKey(SubscriptionPlan, on_delete=models.CASCADE)
+    full_name = models.CharField(max_length=255)
+    phone = models.CharField(max_length=15)
+    email = models.EmailField()
+    license_details = models.CharField(max_length=255)
+    booking_date = models.DateTimeField(auto_now_add=True)
+    status = models.CharField(max_length=50, default='Pending')
+    is_active = models.BooleanField(default=True)
+
+    def __str__(self):
+          car_name = self.car.name if self.car else "No car"
+          return f"{self.user.username} booked {car_name}"
+    
+    
+    
+    
+    
+    """user= models.ForeignKey(User,on_delete=models.CASCADE)
      car = models.ForeignKey(Car, on_delete=models.SET_NULL, null=True)
      start_date = models.DateField(default=datetime.date.today)
      is_active = models.BooleanField(default=True)
 
-     def __str__(self):
-          car_name = self.car.name if self.car else "No car"
-          return f"{self.user.username} booked {car_name}"
-
-class SwapHistory(models.Model):
+     
+"""
+"""class SwapHistory(models.Model):
     user = models.ForeignKey(User, on_delete=models.CASCADE)
-    old_car = models.ForeignKey(
-        "Car",
-        on_delete=models.SET_NULL,
-        null=True,
-        related_name="old_swaps"
-    )
     new_car = models.ForeignKey(
         "Car",
         on_delete=models.SET_NULL,
@@ -137,5 +145,26 @@ class SwapHistory(models.Model):
 
     def __str__(self):
         return f"{self.user.username}: {self.old_car} → {self.new_car}"
+"""
 
+from django.db import models
+from django.contrib.auth.models import User
 
+class SwapHistory(models.Model):
+    user = models.ForeignKey(User, on_delete=models.CASCADE)
+    old_car = models.ForeignKey(
+        Car,
+        related_name="swap_old_car",
+        on_delete=models.SET_NULL,
+        null=True, blank=True
+    )
+    new_car = models.ForeignKey(
+        Car,
+        related_name="swap_new_car",
+        on_delete=models.SET_NULL,
+        null=True, blank=True
+    )
+    swap_date = models.DateTimeField(auto_now_add=True)
+
+    def __str__(self):
+        return f"{self.user.username} swapped {self.old_car} → {self.new_car}"

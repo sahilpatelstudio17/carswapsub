@@ -1,0 +1,56 @@
+={% extends "base.html" %}
+{% load static %}
+
+{% block content %}
+<div class="container mt-5">
+
+    <h2 class="mb-4">Confirm Car Swap</h2>
+
+    <!-- Message if any -->
+    {% if message %}
+        <div class="alert alert-warning">
+            {{ message }}
+        </div>
+    {% endif %}
+
+    <div class="row">
+        <!-- Old Car -->
+        <div class="col-md-6">
+            <h4>Your Current Car</h4>
+            {% if booking.car %}
+                <div class="card mb-3">
+                    <div class="card-body">
+                        <h5 class="card-title">{{ booking.car.name }}</h5>
+                        <p class="card-text"><strong>Plan:</strong> {{ booking.subscription_plan.plan_type }}</p>
+                        <p class="card-text"><strong>Status:</strong> {{ booking.car.status }}</p>
+                    </div>
+                </div>
+            {% else %}
+                <p>You have no current booked car.</p>
+            {% endif %}
+        </div>
+
+        <!-- New Car -->
+        <div class="col-md-6">
+            <h4>New Car You Selected</h4>
+            <div class="card mb-3">
+                <div class="card-body">
+                    <h5 class="card-title">{{ new_car.name }}</h5>
+                    <p class="card-text"><strong>Plan:</strong> {{ new_car.subscription_plan.plan_type }}</p>
+                    <p class="card-text"><strong>Status:</strong> {{ new_car.status }}</p>
+                </div>
+            </div>
+
+            <!-- Confirm Button -->
+            <form method="post" class="mt-4">
+                {% csrf_token %}
+                <button type="submit" class="btn btn-success btn-block">
+                    Confirm Swap
+                </button>
+            </form>
+
+        </div>
+    </div>
+
+</div>
+{% endblock %}
