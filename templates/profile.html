@@ -215,7 +215,7 @@
                     </div>
                     <div style="margin-top: 20px;">
                         {% if current_booking.status == 'Pending' %}
-                            <a href="{% url 'swap_car_list' current_booking.subscription_plan.plan_type %}" class="btn btn-primary">
+                            <a href="{% url 'swap_list' current_booking.subscription_plan.plan_type %}" class="btn btn-primary">
                                 <i class="fa fa-exchange"></i> Swap Car
                             </a>
                         {% endif %}
