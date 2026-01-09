@@ -5,20 +5,6 @@ from django.contrib.auth.models import User
 
 
 
-
-
-"""class Subscription(models.Model):
-    user = models.ForeignKey(User, on_delete=models.CASCADE, default=1)
-    car = models.ForeignKey(Car, on_delete=models.SET_NULL, blank=True)  # ← allow null
-    plan = models.CharField(max_length=50)
-    active = models.BooleanField(default=True)
-    start_date = models.DateField(default=datetime.date.today)
-    last_swap_date = models.DateField(null=True, blank=True)
-
-    def __str__(self):
-        car_name = self.car.name if self.car else "No Car"
-        return f"{self.user.username} - {car_name} ({'Active' if self.active else 'Inactive'})"
-"""
 class ContactUs(models.Model):
     name = models.CharField(max_length=100)
     email = models.EmailField()
@@ -106,47 +92,7 @@ class SubscriptionBooking(models.Model):
     
     
     
-    
-    """user= models.ForeignKey(User,on_delete=models.CASCADE)
-     car = models.ForeignKey(Car, on_delete=models.SET_NULL, null=True)
-     start_date = models.DateField(default=datetime.date.today)
-     is_active = models.BooleanField(default=True)
-
-     
-"""
-"""class SwapHistory(models.Model):
-    user = models.ForeignKey(User, on_delete=models.CASCADE)
-    new_car = models.ForeignKey(
-        "Car",
-        on_delete=models.SET_NULL,
-        null=True,
-        related_name="new_swaps"
-    )
-    swap_date = models.DateTimeField(auto_now_add=True)
-
-    def save(self, *args, **kwargs):
-        if not self.pk:  # only on creation
-            subscription = SubscriptionBooking.objects.filter(
-                user=self.user,
-                is_active=True
-            ).first()
-
-            if not subscription:
-                raise ValueError("No active subscription found for this user")
-
-            # 🔥 FETCH OLD CAR FROM SUBSCRIPTION
-            self.old_car = subscription.car
-
-            # 🔥 UPDATE SUBSCRIPTION WITH NEW CAR
-            subscription.car = self.new_car
-            subscription.save()
-
-        super().save(*args, **kwargs)
-
-    def __str__(self):
-        return f"{self.user.username}: {self.old_car} → {self.new_car}"
-"""
-
+  
 from django.db import models
 from django.contrib.auth.models import User
 

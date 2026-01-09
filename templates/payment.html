@@ -1,4 +1,4 @@
-{% load static %}
+{% comment %} {% load static %}
 <!DOCTYPE html>
 <html>
 <head>
@@ -61,7 +61,7 @@
 <div class="payment-box">
    <h3>Confirm Subscription</h3>
 
-   <form method="post">
+   <form method="post" class="use-fetch">
         {% csrf_token %}
     
         <!-- Username -->
@@ -79,5 +79,73 @@
    </form>
 </div>
 
+</body>
+</html> {% endcomment %}
+
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Payment - Subscription</title>
+
+    <!-- Bootstrap CSS -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.1.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="{% static 'css/style.css' %}">
+
+    <style>
+        .payment-card {
+            max-width: 500px;
+            margin: 50px auto;
+            padding: 2rem;
+            border: 1px solid #ddd;
+            border-radius: 10px;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+        }
+        .payment-card h2 {
+            text-align: center;
+            margin-bottom: 1.5rem;
+        }
+        .payment-card button {
+            width: 100%;
+        }
+    </style>
+</head>
+<body>
+
+<div class="payment-card">
+    <h2>Payment for {{ plan_name|title }} Plan</h2>
+
+    <p class="text-center">Amount: <strong>₹{{ plan_price }}</strong> / month</p>
+
+    <form method="POST" action="{% url 'process_payment' %}">
+        {% csrf_token %}
+        <!-- Visible Plan -->
+        <input type="text" class="plan_auto" value="{{ plan|upper }}" readonly>
+    
+      <!-- Hidden Fields -->
+      <input type="hidden" name="plan" value="{{ plan }}">
+      <input type="hidden" name="next" value="{{ next_url }}">
+
+        <div class="mb-3">
+            <label for="full_name" class="form-label">Full Name</label>
+            <input type="text" name="full_name" id="full_name" class="form-control" required>
+        </div>
+
+        <div class="mb-3">
+            <label for="email" class="form-label">Email</label>
+            <input type="email" name="email" id="email" class="form-control" required>
+        </div>
+
+        <div class="mb-3">
+            <label for="phone" class="form-label">Phone</label>
+            <input type="text" name="phone" id="phone" class="form-control" required>
+        </div>
+
+        <button type="submit" class="btn btn-primary">Pay Now</button>
+    </form>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.1.3/dist/js/bootstrap.bundle.min.js"></script>
 </body>
 </html>

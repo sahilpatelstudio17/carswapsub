@@ -9,7 +9,7 @@
 <body>
 <div class="container mt-5">
     <h2>Add Subscription Plan</h2>
-    <form method="post" novalidate>
+    <form method="post" novalidate class="use-fetch">
         {% csrf_token %}
         <div class="mb-3">
             <label for="id_plan_type" class="form-label">Plan Type</label>

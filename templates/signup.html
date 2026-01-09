@@ -1,9 +1,9 @@
+{% load static %}
 <!DOCTYPE html>
 <html lang="en">
 <head>
     <meta charset="UTF-8">
     <title>Sign Up</title>
-    {% load static %}
     <link rel="stylesheet" href="{% static 'css/auth.css' %}">
 </head>
 <body>
@@ -11,38 +11,26 @@
 <div class="signup-container">
     <h2>Sign Up</h2>
 
-    <form method="post" class="auth-form">
+    <form id="signupForm" class="auth-form">
         {% csrf_token %}
 
-        <div class="form-group">
-            <label>Username</label>
-            <input class="auth-input" type="text" name="username" required>
-        </div>
+        <label>Username</label>
+        <input class="auth-input" type="text" name="username" id="username" required>
 
-        <div class="form-group">
-            <label>Password</label>
-            <input class="auth-input" type="password" name="password" required>
-        </div>
+        <label>Password</label>
+        <input class="auth-input" type="password" name="password" id="password" required>
 
-        <div class="form-group">
-            <label>Confirm Password</label>
-            <input class="auth-input" type="password" name="confirm_password" required>
-        </div>
+        <label>Confirm Password</label>
+        <input class="auth-input" type="password" name="confirm_password" id="confirm_password" required>
 
-        <div class="form-group">
-            <label>First Name</label>
-            <input class="auth-input" type="text" name="firstname">
-        </div>
+        <label>First Name</label>
+        <input class="auth-input" type="text" name="first_name" id="first_name">
 
-        <div class="form-group">
-            <label>Last Name</label>
-            <input class="auth-input" type="text" name="lastname">
-        </div>
+        <label>Last Name</label>
+        <input class="auth-input" type="text" name="last_name" id="last_name">
 
-        <div class="form-group">
-            <label>Email</label>
-            <input class="auth-input" type="email" name="email">
-        </div>
+        <label>Email</label>
+        <input class="auth-input" type="email" name="email" id="email">
 
         <button type="submit" class="auth-btn">Sign Up</button>
     </form>
@@ -50,23 +38,69 @@
     <p class="login-link">
         Already have an account? <a href="{% url 'login' %}">Login</a>
     </p>
+
+    <p id="signupError" class="auth-error" style="display:none;"></p>
 </div>
-<div>
-    <!--message print-->
-    <p>
-         {% if messages %}
-              <ul class="messages">
-                 {% for message in messages %}
-                <li{% if message.tags %} class="{{ message.tags }}"{% endif %}>
-                {{ message }}
-                </li>
-                 {% endfor %}
-             </ul>
-                {% endif %}
+<script>
+const form = document.getElementById('signupForm');
 
-    </p>
+form.addEventListener('submit', async (e) => {
+    e.preventDefault();
 
-</div>
+    const username = form.username.value;
+    const password = form.password.value;
+    const confirm_password = form.confirm_password.value;
+    const email = form.email.value;
+    const first_name = form.first_name.value;
+    const last_name = form.last_name.value;
 
+    function getCookie(name) {
+        let cookieValue = null;
+        if (document.cookie && document.cookie !== '') {
+            const cookies = document.cookie.split(';');
+            for (let i = 0; i < cookies.length; i++) {
+                const cookie = cookies[i].trim();
+                if (cookie.substring(0, name.length + 1) === (name + '=')) {
+                    cookieValue = decodeURIComponent(cookie.substring(name.length + 1));
+                    break;
+                }
+            }
+        }
+        return cookieValue;
+    }
+    const csrftoken = getCookie('csrftoken');
+
+    try {
+        const response = await fetch('/api/signup/', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json', 'X-CSRFToken': csrftoken },
+            body: JSON.stringify({
+                username,
+                password,
+                confirm_password,
+                email,
+                first_name,
+                last_name
+            })
+        });
+
+        const data = await response.json();
+
+        if (response.ok) {
+            if (data.token) {
+                localStorage.setItem('authToken', data.token);
+            }
+            // redirect to login page (pass username to pre-fill)
+            const loginUrl = '/login/?username=' + encodeURIComponent(username);
+            window.location.href = loginUrl;
+        } else {
+            alert(data.detail || 'Signup failed');
+        }
+    } catch (err) {
+        alert('Network error');
+        console.error(err);
+    }
+});
+</script>
 </body>
 </html>

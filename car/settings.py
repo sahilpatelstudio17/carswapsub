@@ -28,10 +28,24 @@ DEBUG = True
 
 ALLOWED_HOSTS = []
 
+#jwt settings for local storage use
+# settings.py
+REST_FRAMEWORK = {
+    'DEFAULT_AUTHENTICATION_CLASSES': (
+        'rest_framework_simplejwt.authentication.JWTAuthentication',
+    ),
+}
+
+
+
+
+
 
 # Application definition
 
 INSTALLED_APPS = [
+    'rest_framework',
+    'rest_framework.authtoken',
     'app.apps.AppConfig',
     'django.contrib.admin',
     'django.contrib.auth',
@@ -132,12 +146,10 @@ DEFAULT_AUTO_FIELD = 'django.db.models.BigAutoField'
 
 #add manual 
 
-import os
-BASE_DIR = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-
 MEDIA_URL = '/media/'
-MEDIA_ROOT = os.path.join(BASE_DIR, 'media')
+MEDIA_ROOT = BASE_DIR / 'media'
 
 
-# Authentication settings
-LOGIN_URL = '/subscriptionmodel/'
+
+# settings.py
+LOGIN_URL = '/login/'

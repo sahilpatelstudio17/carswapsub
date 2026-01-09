@@ -67,7 +67,10 @@
             <div class="gallery_box w-100">
 
                <div class="gallery_img">
-                  <img src="{{ car.image.url }}" alt="{{ car.name }}">
+                  {% comment %} <img src="{{ car.image.url }}" alt="{{ car.name }}"> {% endcomment %}
+                  
+                  <img src="{{ car.image.url }}" alt="{{ car.name }}" class="car-img">
+
                </div>
 
                <div class="p-3">

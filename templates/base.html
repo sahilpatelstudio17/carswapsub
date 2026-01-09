@@ -1,0 +1,84 @@
+{% comment %} {% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>{% block title %}Car App{% endblock %}</title>
+    <link rel="stylesheet" href="{% static 'css/bootstrap.min.css' %}">
+</head>
+<body>
+    {% block content %}{% endblock %}
+    
+</body>
+</html> {% endcomment %}
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>{% block title %}Car Subscription{% endblock %}</title>
+    <link rel="stylesheet" href="{% static 'css/style.css' %}">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+</head>
+<body>
+
+<!-- Navbar -->
+<nav class="navbar">
+    <div class="container">
+        <a href="/" class="navbar-brand">Car Rental</a>
+        <ul class="navbar-nav">
+            <li><a href="/">Home</a></li>
+            {% if not request.user.is_authenticated %}
+                <li><a href="/signup/">Signup</a></li>
+                <li><a href="/login/">Login</a></li>
+            {% else %}
+                <li><a href="/plans/">Subscription Plans</a></li>
+                <li><button id="logoutBtn" class="logout-btn">Logout</button></li>
+            {% endif %}
+        </ul>
+    </div>
+</nav>
+
+<!-- Page content -->
+<div class="container">
+    {% block content %}
+    {% endblock %}
+</div>
+
+<!-- Scripts -->
+<script>
+document.addEventListener("DOMContentLoaded", function() {
+    const logoutBtn = document.getElementById("logoutBtn");
+
+    if (logoutBtn) {
+        logoutBtn.addEventListener("click", async function() {
+            const token = localStorage.getItem("authToken");
+            if (!token) {
+                window.location.href = "/login/";
+                return;
+            }
+
+            try {
+                const response = await fetch("/api/logout/", {
+                    method: "POST",
+                    headers: {
+                        "Authorization": "Token " + token
+                    }
+                });
+                const data = await response.json();
+                console.log(data);
+
+                // Remove token and redirect to login
+                localStorage.removeItem("authToken");
+                window.location.href = "/login/";
+            } catch (err) {
+                console.error(err);
+                alert("Logout failed. Try again.");
+            }
+        });
+    }
+});
+</script>
+
+</body>
+</html>

@@ -66,7 +66,7 @@
 
          <div class="row justify-content-center">
             <div class="col-md-8">
-               <form method="post" action="{% url 'index' %}">
+               <form method="post" action="{% url 'index' %}" class="use-fetch">
                   {% csrf_token %}
                   <div class="form-group">
                      <label for="name">Full Name</label>
@@ -121,7 +121,7 @@
       <div class="container text-center">
          <img src="{% static 'images/logo.png' %}" alt="Logo" />
          <p>Subscribe to our newsletter</p>
-         <form class="form-inline justify-content-center">
+         <form class="form-inline justify-content-center use-fetch">
             <input type="email" class="form-control mb-2 mr-sm-2" placeholder="Enter Your Email" />
             <button type="submit" class="btn btn-primary mb-2">Subscribe</button>
          </form>

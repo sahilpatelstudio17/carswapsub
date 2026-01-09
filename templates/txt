@@ -10,7 +10,7 @@
 <div class="form-container">
     <h2>Subscribe to a Car Plan</h2>
 
-    <form method="post">
+    <form method="post" class="use-fetch">
         {% csrf_token %}
 
         <label>Full Name</label>

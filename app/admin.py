@@ -38,19 +38,24 @@ from .models import Car
 
 @admin.register(Car)
 class CarAdmin(admin.ModelAdmin):
-    list_display = ('brand', 'name', 'subscription_plan', 'is_available', 'image_tag')
+    # Show basic car info; do not display the image column in list view
+    list_display = ('brand', 'name', 'car_image', 'subscription_plan', 'is_available')
     list_filter = ('subscription_plan', 'is_available')
-    readonly_fields = ('image_tag',)
 
-    def image_tag(self, obj):
+    def get_queryset(self, request):
+        # By default show only available cars in the admin changelist
+        qs = super().get_queryset(request)
+        return qs.filter(is_available=True)
+
+    def car_image(self, obj):
         if obj.image:
             return format_html(
-                '<img src="{}" width="100" style="border-radius:8px;" />',
+                '<img src="{}" width="80" height="50" style="object-fit:cover;" />',
                 obj.image.url
             )
-        return "-"
+        return "No Image"
 
-    image_tag.short_description = 'Car Image'
+    car_image.short_description = 'Image'
 
 
 # ---------------------------

@@ -215,8 +215,13 @@
                     </div>
                     <div style="margin-top: 20px;">
                         {% if current_booking.status == 'Pending' %}
-                            <a href="{% url 'swap_list' current_booking.subscription_plan.plan_type %}" class="btn btn-primary">
-                                <i class="fa fa-exchange"></i> Swap Car
+                     {% if current_booking.status == 'Pending' %}
+    <a href="{% url 'swap_car_list' current_booking.subscription_plan.plan_type %}" class="btn btn-primary">
+        <i class="fa fa-exchange"></i> Swap Car
+    </a>
+{% endif %}
+
+             
                             </a>
                         {% endif %}
                     </div>
@@ -307,3 +312,5 @@
     <script src="{% static 'js/bootstrap.bundle.min.js' %}"></script>
 </body>
 </html>
+
+

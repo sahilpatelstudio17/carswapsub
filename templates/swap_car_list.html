@@ -1,0 +1,132 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block content %}
+
+<!-- ================= CURRENT BOOKING ================= -->
+<div class="mb-5">
+    <h2 class="section-title">Current Booking</h2>
+
+    <div class="booking-card">
+        <div class="row">
+
+            <div class="col-md-7">
+                <h4 class="mb-3">
+                    {{ current_booking.car.brand }} {{ current_booking.car.name }}
+                </h4>
+
+                <div class="info-row">
+                    <span class="info-label">Plan Type:</span>
+                    <span class="info-value text-capitalize">
+                        {{ current_booking.subscription_plan.plan_type }}
+                    </span>
+                </div>
+
+                <div class="info-row">
+                    <span class="info-label">Full Name:</span>
+                    <span class="info-value">{{ current_booking.full_name }}</span>
+                </div>
+
+                <div class="info-row">
+                    <span class="info-label">Phone:</span>
+                    <span class="info-value">{{ current_booking.phone }}</span>
+                </div>
+
+                <div class="info-row">
+                    <span class="info-label">License Details:</span>
+                    <span class="info-value">{{ current_booking.license_details }}</span>
+                </div>
+
+                <div class="info-row">
+                    <span class="info-label">Booking Date:</span>
+                    <span class="info-value">
+                        {{ current_booking.booking_date|date:"M d, Y H:i" }}
+                    </span>
+                </div>
+
+                <span class="booking-status
+                    {% if current_booking.status == 'Pending' %}
+                        status-pending
+                    {% else %}
+                        status-confirmed
+                    {% endif %}
+                ">
+                    {{ current_booking.status }}
+                </span>
+            </div>
+
+            <div class="col-md-5 text-center">
+                {% if current_booking.car.image %}
+                    <img src="{{ current_booking.car.image.url }}"
+                         alt="{{ current_booking.car.name }}"
+                         style="max-width:100%; border-radius:10px;">
+                {% else %}
+                    <div class="bg-light p-4 rounded text-muted">
+                        No Image
+                    </div>
+                {% endif %}
+            </div>
+
+        </div>
+    </div>
+</div>
+
+<!-- ================= SWAP CAR SECTION ================= -->
+{% if current_booking.status == 'Pending' %}
+
+<h2 class="mb-4">
+    Select a Car to Swap ({{ current_booking.subscription_plan.plan_type|title }})
+</h2>
+
+<div class="row">
+    {% for car in cars %}
+        <div class="col-md-4 mb-4">
+            <div class="card h-100">
+
+                {% if car.image %}
+                    <img src="{{ car.image.url }}"
+                         class="card-img-top"
+                         style="height:200px; object-fit:cover;">
+                {% endif %}
+
+                <div class="card-body text-center">
+                    <h5>{{ car.brand }} {{ car.name }}</h5>
+
+                    <p class="text-muted">
+                        {{ car.subscription_plan.plan_type|title }}
+                    </p>
+
+                    <form method="POST" action="{% url 'confirm_swap' %}">
+                        {% csrf_token %}
+                        <input type="hidden" name="new_car_id" value="{{ car.id }}">
+
+                        <button type="submit" class="btn btn-success">
+                            Swap to this Car
+                        </button>
+                    </form>
+                </div>
+
+            </div>
+        </div>
+    {% empty %}
+        <p>No cars available for swap.</p>
+    {% endfor %}
+</div>
+
+{% endif %}
+
+{% endblock %}
+
+{% block extra_script %}
+<script>
+document.addEventListener('DOMContentLoaded', function(){
+    // Attach logging to all swap forms for debugging
+    var forms = document.querySelectorAll('form[action="{% url 'confirm_swap' %}"]');
+    forms.forEach(function(f){
+        f.addEventListener('submit', function(e){
+            console.log('Swap form submit', { action: f.action, new_car_id: f.new_car_id ? f.new_car_id.value : null });
+        });
+    });
+});
+</script>
+{% endblock %}

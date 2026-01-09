@@ -72,7 +72,9 @@
         <p>Subscription Plan: {{ car.subscription_plan.plan_type|capfirst }}</p>
         <p>Price: ₹{{ car.subscription_plan.price }}</p>
 
-        <img src="{{ car.image.url }}" alt="{{ car.name }}" />
+        {% comment %} <img src="{{ car.image.url }}" alt="{{ car.name }}" /> {% endcomment %}
+        <img src="{{ car.image.url }}" alt="{{ car.name }}" class="car-img">
+
 
         <form method="post" novalidate>
             {% csrf_token %}
